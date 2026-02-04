@@ -1,0 +1,42 @@
+{
+    "_comment": "QUANT3.0 模型超参数配置文件 - 用于外部调优与实验管理",
+    
+    "rl_agent": {
+        "description": "FinRL (PPO) 强化学习代理参数",
+        "algo": "PPO",
+        "policy": "MlpPolicy",
+        "learning_rate": 0.00025,
+        "n_steps": 2048,
+        "batch_size": 64,
+        "n_epochs": 10,
+        "gamma": 0.99,
+        "gae_lambda": 0.95,
+        "clip_range": 0.2,
+        "ent_coef": 0.01,
+        "vf_coef": 0.5,
+        "max_grad_norm": 0.5,
+        "total_timesteps": 100000
+    },
+
+    "genetic_alpha": {
+        "description": "Genetic Programming (gplearn) 因子挖掘参数",
+        "generations": 20,
+        "population_size": 1000,
+        "tournament_size": 20,
+        "hall_of_fame": 50,
+        "n_components": 5,
+        "parsimony_coefficient": 0.001,
+        "p_crossover": 0.9,
+        "p_subtree_mutation": 0.01,
+        "p_hoist_mutation": 0.01,
+        "p_point_mutation": 0.01,
+        "random_state": 42,
+        "feature_names": ["open", "high", "low", "close", "volume"]
+    },
+
+    "global_training": {
+        "train_test_split_ratio": 0.8,
+        "rolling_window_size": 365,
+        "refit_interval": 30
+    }
+}

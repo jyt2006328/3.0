@@ -1,0 +1,30 @@
+{
+    "app_name": "QuantBot 3.0 Enterprise",
+    "version": "3.3.0-stable",
+    "symbols": ["BTC", "ETH", "SOL", "BNB", "XRP"],
+    
+    "hyperparameters": {
+        "risk_aversion_delta": 5.0,
+        "tau": 0.2,
+        "lookback_window": 90,
+        "confidence_decay": 0.1
+    },
+    
+    "api_gateways": {
+        "deepseek": {
+            "api_key": "sk-nrartzeptqiiywmpburqtnbvtlmqudhjqtjkwuuvllliykyl",
+            "base_url": "https://api.siliconflow.cn/v1",
+            "model": "deepseek-ai/DeepSeek-R1-Distill-Qwen-7B"
+        },
+        "exchange": {
+            "id": "binance",
+            "paper_trading": true
+        }
+    },
+    
+    "risk_control": {
+        "max_position": 0.4,
+        "min_trade_val": 10.0,
+        "regime_filter_ma": 200
+    }
+}

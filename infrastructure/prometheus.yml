@@ -1,0 +1,31 @@
+global:
+  scrape_interval: 15s     # 默认抓取频率
+  evaluation_interval: 15s # 规则评估频率
+
+# 告警规则配置 (可扩展)
+# rule_files:
+#   - "alerts.rules.yml"
+
+scrape_configs:
+  # 1. 监控 Prometheus 自身健康状态
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # 2. 监控 QUANT3.0 核心引擎
+  # 抓取 CPU、内存、策略延迟、订单成交量等业务指标
+  - job_name: 'quant-engine'
+    scrape_interval: 5s    # 高频策略需要更快的监控频率
+    metrics_path: '/metrics'
+    static_configs:
+      - targets: ['quant-engine:8000']
+    
+    # 标签重写 (用于区分不同环境，如生产/回测)
+    relabel_configs:
+      - target_label: env
+        replacement: production
+
+  # 3. 监控 Docker 容器状态 (需要 cAdvisor，此处预留)
+  # - job_name: 'cadvisor'
+  #   static_configs:
+  #     - targets: ['cadvisor:8080']

@@ -1,0 +1,90 @@
+version: '3.8'
+
+services:
+  # -----------------------------
+  # 1. 核心引擎 (Backend)
+  # -----------------------------
+  quant-engine:
+    container_name: quant3_engine
+    build: .
+    image: quant3_core:latest
+    command: python main_orchestrator.py
+    restart: always
+    volumes:
+      - ./data:/app/data             # 挂载数据目录，确保重启后数据库不丢失
+      - ./configs:/app/configs       # 挂载配置目录，支持热更新配置
+      - ./logs:/app/logs             # 挂载日志
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - PYTHONUNBUFFERED=1
+      - APP_ENV=production
+      - PROMETHEUS_MULTIPROC_DIR=/tmp/metrics
+    networks:
+      - quant-net
+    ports:
+      - "8000:8000"  # 暴露 Prometheus Metrics 端口
+
+  # -----------------------------
+  # 2. 交互面板 (Frontend)
+  # -----------------------------
+  quant-dashboard:
+    container_name: quant3_ui
+    build: .
+    image: quant3_core:latest
+    command: streamlit run run_dashboard.py --server.port 8501 --server.address 0.0.0.0
+    restart: always
+    volumes:
+      - ./data:/app/data
+      - ./configs:/app/configs
+      - ./sidecar_antithesis:/app/sidecar_antithesis # 确保前端能读取到最新的解释器代码
+      - /etc/localtime:/etc/localtime:ro
+    ports:
+      - "8501:8501"
+    depends_on:
+      - quant-engine
+    networks:
+      - quant-net
+
+  # -----------------------------
+  # 3. 基础设施 (Infrastructure)
+  # -----------------------------
+  
+  # 时序监控数据库
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: quant3_prometheus
+    restart: unless-stopped
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+    ports:
+      - "9090:9090"
+    networks:
+      - quant-net
+
+  # 监控可视化面板 (可选，默认账号 admin/admin)
+  grafana:
+    image: grafana/grafana:latest
+    container_name: quant3_grafana
+    restart: unless-stopped
+    volumes:
+      - grafana_data:/var/lib/grafana
+    ports:
+      - "3000:3000"
+    depends_on:
+      - prometheus
+    networks:
+      - quant-net
+
+networks:
+  quant-net:
+    driver: bridge
+
+volumes:
+  prometheus_data:
+  grafana_data:
